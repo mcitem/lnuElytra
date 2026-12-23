@@ -1,9 +1,8 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 use crate::{
-    Client,
-    course::{Course, Jxb},
-    def,
+    Client, Course, Jxb, def,
     error::{Error, R},
     utils::{
         ToJson,
@@ -11,49 +10,131 @@ use crate::{
     },
 };
 
+fn search_filters(q: &str) -> HashMap<String, &str> {
+    q.split_whitespace()
+        .enumerate()
+        .map(|(index, term)| (format!("filter_list[{index}]"), term))
+        .collect()
+}
+
 impl Client {
     /// 查询教学班参数，需要精确的搜索
     pub async fn fetch_courses(&self, q: &str) -> R<Course> {
         info!("查询课程，q: {}", q);
 
+        let xkkz_id = self
+            .stores
+            .get("xkkz_id")
+            .filter(|id| !id.is_empty())
+            .ok_or_else(|| Error::Missing("xkkz_id".into()))?;
+
         #[derive(Serialize, Debug)]
         struct PartDisplayRequestData<'a> {
-            #[serde(rename = "filter_list[0]")]
-            filter_list: &'a str,
+            #[serde(flatten)]
+            filter_list: HashMap<String, &'a str>,
+            rwlx: &'a str,
+            xklc: &'a str,
+            xkly: &'a str,
+            bklx_id: &'a str,
+            sfkkjyxdxnxq: &'a str,
+            kzkcgs: &'a str,
+            xqh_id: &'a str,
+            jg_id: &'a str,
+            njdm_id_1: &'a str,
+            zyh_id_1: &'a str,
+            gnjkxdnj: &'a str,
+            zyh_id: &'a str,
+            zyfx_id: &'a str,
+            njdm_id: &'a str,
+            bh_id: &'a str,
+            bjgkczxbbjwcx: &'a str,
             xbm: &'a str,
-            ccdm: &'a str,
-            kklxdm: &'a str,
-            xkxnm: &'a str, //选课学年：如 “2024”
-            xkxqm: &'a str, //选课学期名，如第二学期为 “2”
-            jg_id: &'a str, // 二级学院 id
-            xsbj: &'a str,  //学生班级(推测)
-            mzm: &'a str,
-            xz: &'a str,      //可能是学制
-            bh_id: &'a str,   //学生班级号id,值为完整学号去除后两位
-            xqh_id: &'a str,  //学区号id(推测)
-            zyfx_id: &'a str, //与专业有关
             xslbdm: &'a str,
+            mzm: &'a str,
+            xz: &'a str,
+            ccdm: &'a str,
+            xsbj: &'a str,
+            sfkknj: &'a str,
+            sfkkzy: &'a str,
+            kzybkxy: &'a str,
+            sfznkx: &'a str,
+            zdkxms: &'a str,
+            sfkxq: &'a str,
+            bhbcyxkjxb: &'a str,
+            sfkcfx: &'a str,
+            kkbk: &'a str,
+            kkbkdj: &'a str,
+            bklbkcj: &'a str,
+            sfkgbcx: &'a str,
+            sfrxtgkcxd: &'a str,
+            tykczgxdcs: &'a str,
+            xkxnm: &'a str,
+            xkxqm: &'a str,
+            kklxdm: &'a str,
+            bbhzxjxb: &'a str,
+            zxgbxkkg: &'a str,
+            xkkz_id: &'a str,
+            rlkz: &'a str,
+            xkzgbj: &'a str,
             kspage: &'a str,
-            jspage: &'a str,
+            jspage: u32,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            jxbzb: Option<&'a str>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            zh: Option<&'a str>,
         }
 
         let part_display_data = PartDisplayRequestData {
-            filter_list: q,
-            xbm: self.use_store("xbm"),
-            ccdm: self.use_store("ccdm"),
-            kklxdm: self.use_store("firstKklxdm"),
-            xkxnm: self.use_store("xkxnm"),
-            xkxqm: self.use_store("xkxqm"),
+            filter_list: search_filters(q),
+            rwlx: self.use_store("rwlx"),
+            xklc: self.use_store("xklc"),
+            xkly: self.use_store("xkly"),
+            bklx_id: self.use_store("bklx_id"),
+            sfkkjyxdxnxq: self.use_store("sfkkjyxdxnxq"),
+            kzkcgs: self.use_store("kzkcgs"),
+            xqh_id: self.use_store("xqh_id"),
             jg_id: self.use_store("jg_id_1"),
-            xsbj: self.use_store("xsbj"),
+            njdm_id_1: self.use_store("njdm_id_1"),
+            zyh_id_1: self.use_store("zyh_id_1"),
+            gnjkxdnj: self.use_store("gnjkxdnj"),
+            zyh_id: self.use_store("zyh_id"),
+            zyfx_id: self.use_store("zyfx_id"),
+            njdm_id: self.use_store("njdm_id"),
+            bh_id: self.use_store("bh_id"),
+            bjgkczxbbjwcx: self.use_store("bjgkczxbbjwcx"),
+            xbm: self.use_store("xbm"),
+            xslbdm: self.use_store("xslbdm"),
             mzm: self.use_store("mzm"),
             xz: self.use_store("xz"),
-            bh_id: self.use_store("bh_id"),
-            xqh_id: self.use_store("xqh_id"),
-            zyfx_id: self.use_store("zyfx_id"),
-            xslbdm: self.use_store("xslbdm"),
+            ccdm: self.use_store("ccdm"),
+            xsbj: self.use_store("xsbj"),
+            sfkknj: self.use_store("sfkknj"),
+            sfkkzy: self.use_store("sfkkzy"),
+            kzybkxy: self.use_store("kzybkxy"),
+            sfznkx: self.use_store("sfznkx"),
+            zdkxms: self.use_store("zdkxms"),
+            sfkxq: self.use_store("sfkxq"),
+            bhbcyxkjxb: self.use_store("bhbcyxkjxb"),
+            sfkcfx: self.use_store("sfkcfx"),
+            kkbk: self.use_store("kkbk"),
+            kkbkdj: self.use_store("kkbkdj"),
+            bklbkcj: self.use_store("bklbkcj"),
+            sfkgbcx: self.use_store("sfkgbcx"),
+            sfrxtgkcxd: self.use_store("sfrxtgkcxd"),
+            tykczgxdcs: self.use_store("tykczgxdcs"),
+            xkxnm: self.use_store("xkxnm"),
+            xkxqm: self.use_store("xkxqm"),
+            kklxdm: self.use_store("kklxdm"),
+            bbhzxjxb: self.use_store("bbhzxjxb"),
+            zxgbxkkg: self.use_store("zxgbxkkg"),
+            xkkz_id,
+            rlkz: self.use_store("rlkz"),
+            xkzgbj: self.use_store("xkzgbj"),
             kspage: "1",
-            jspage: "10",
+            // 新搜索从第一页开始，页面未配置每页条数时默认 10 条。
+            jspage: self.use_store("xkmcjzxskcs").parse().unwrap_or(10),
+            jxbzb: (self.use_store("jxbzbkg") == "1").then(|| self.use_store("jxbzb").as_str()),
+            zh: (self.use_store("jxbzhkg") == "1").then(|| self.use_store("zh").as_str()),
         };
 
         #[derive(Deserialize, Debug)]
@@ -62,22 +143,15 @@ impl Client {
             tmp_list: Vec<PartDisplayResponseInnerData>,
         }
 
-        impl PartDisplayResponseData {
-            fn use_first_kch_id(&self) -> R<&String> {
-                Ok(&self
-                    .tmp_list
-                    .first()
-                    .ok_or(Error::JxbNotFound("~.tmp_list.0"))?
-                    .kch_id)
-            }
-        }
-
         #[derive(Deserialize, Debug)]
         struct PartDisplayResponseInnerData {
-            // jxb_id: String, //教学班id
-            // jxbmc: String,  //教学班名称 (2024-2025-2)-40190004-25
-            // kcmc: String,   //课程名称
-            kch_id: String, //课程号
+            kch_id: String,
+            kch: String,
+            kcmc: String,
+            xf: String,
+            cxbj: String,
+            xxkbj: String,
+            fxbj: String,
         }
 
         trace!("part_display request");
@@ -92,48 +166,112 @@ impl Client {
 
         debug!("part_display {:#?}", part_display_res);
 
+        let first_course = part_display_res
+            .tmp_list
+            .into_iter()
+            .next()
+            .ok_or(Error::JxbNotFound("~.tmpList.0"))?;
+
         #[derive(Serialize, Debug)]
         struct QueryDoWithCouresIdRequestData<'a> {
-            #[serde(rename = "filter_list[0]")]
-            filter_list: &'a str,
-            xkxqm: &'a str,
-            xkxnm: &'a str,
-            xkkz_id: &'a str,
+            #[serde(flatten)]
+            filter_list: HashMap<String, &'a str>,
+            rwlx: &'a str,
+            xkly: &'a str,
             bklx_id: &'a str,
-            kch_id: &'a str,  // 课程号
-            njdm_id: &'a str, //年级名称
-            xsbj: &'a str,
-            xz: &'a str, //学制
-            mzm: &'a str,
-            kklxdm: &'a str,
-            bh_id: &'a str,
+            sfkkjyxdxnxq: &'a str,
+            kzkcgs: &'a str,
             xqh_id: &'a str,
-            xslbdm: &'a str,
-            zyfx_id: &'a str,
             jg_id: &'a str,
-            ccdm: &'a str,
+            zyh_id: &'a str,
+            zyfx_id: &'a str,
+            txbsfrl: &'a str,
+            njdm_id: &'a str,
+            bh_id: &'a str,
             xbm: &'a str,
+            xslbdm: &'a str,
+            mzm: &'a str,
+            xz: &'a str,
+            ccdm: &'a str,
+            xsbj: &'a str,
+            sfkknj: &'a str,
+            gnjkxdnj: &'a str,
+            sfkkzy: &'a str,
+            kzybkxy: &'a str,
+            sfznkx: &'a str,
+            zdkxms: &'a str,
+            sfkxq: &'a str,
+            bhbcyxkjxb: &'a str,
+            sfkcfx: &'a str,
+            bbhzxjxb: &'a str,
+            kkbk: &'a str,
+            kkbkdj: &'a str,
+            bklbkcj: &'a str,
+            xkxnm: &'a str,
+            xkxqm: &'a str,
+            xkxskcgskg: &'a str,
+            rlkz: &'a str,
+            cdrlkz: &'a str,
+            cxcykclxxskg: &'a str,
+            rlzlkz: &'a str,
+            kklxdm: &'a str,
+            kch_id: &'a str,
+            jxbzcxskg: &'a str,
+            zxgbxkkg: &'a str,
+            xklc: &'a str,
+            xkkz_id: &'a str,
+            cxbj: &'a str,
+            fxbj: &'a str,
         }
 
         let query_do_data = QueryDoWithCouresIdRequestData {
-            filter_list: q,
-            xkxqm: self.use_store("xkxqm"),
-            xkxnm: self.use_store("xkxnm"),
-            xkkz_id: self.use_store("firstXkkzId"),
+            filter_list: search_filters(q),
+            rwlx: self.use_store("rwlx"),
+            xkly: self.use_store("xkly"),
             bklx_id: self.use_store("bklx_id"),
-            kch_id: part_display_res.use_first_kch_id()?,
-            njdm_id: self.use_store("njdm_id"),
-            xsbj: self.use_store("xsbj"),
-            xz: self.use_store("xz"),
-            mzm: self.use_store("mzm"),
-            kklxdm: self.use_store("firstKklxdm"),
-            bh_id: self.use_store("bh_id"),
+            sfkkjyxdxnxq: self.use_store("sfkkjyxdxnxq"),
+            kzkcgs: self.use_store("kzkcgs"),
             xqh_id: self.use_store("xqh_id"),
-            xslbdm: self.use_store("xslbdm"),
-            zyfx_id: self.use_store("zyfx_id"),
             jg_id: self.use_store("jg_id_1"),
-            ccdm: self.use_store("ccdm"),
+            zyh_id: self.use_store("zyh_id"),
+            zyfx_id: self.use_store("zyfx_id"),
+            txbsfrl: self.use_store("txbsfrl"),
+            njdm_id: self.use_store("njdm_id"),
+            bh_id: self.use_store("bh_id"),
             xbm: self.use_store("xbm"),
+            xslbdm: self.use_store("xslbdm"),
+            mzm: self.use_store("mzm"),
+            xz: self.use_store("xz"),
+            ccdm: self.use_store("ccdm"),
+            xsbj: self.use_store("xsbj"),
+            sfkknj: self.use_store("sfkknj"),
+            gnjkxdnj: self.use_store("gnjkxdnj"),
+            sfkkzy: self.use_store("sfkkzy"),
+            kzybkxy: self.use_store("kzybkxy"),
+            sfznkx: self.use_store("sfznkx"),
+            zdkxms: self.use_store("zdkxms"),
+            sfkxq: self.use_store("sfkxq"),
+            bhbcyxkjxb: self.use_store("bhbcyxkjxb"),
+            sfkcfx: self.use_store("sfkcfx"),
+            bbhzxjxb: self.use_store("bbhzxjxb"),
+            kkbk: self.use_store("kkbk"),
+            kkbkdj: self.use_store("kkbkdj"),
+            bklbkcj: self.use_store("bklbkcj"),
+            xkxnm: self.use_store("xkxnm"),
+            xkxqm: self.use_store("xkxqm"),
+            xkxskcgskg: self.use_store("xkxskcgskg"),
+            rlkz: self.use_store("rlkz"),
+            cdrlkz: self.use_store("cdrlkz"),
+            cxcykclxxskg: self.use_store("cxcykclxxskg"),
+            rlzlkz: self.use_store("rlzlkz"),
+            kklxdm: self.use_store("kklxdm"),
+            kch_id: &first_course.kch_id,
+            jxbzcxskg: self.use_store("jxbzcxskg"),
+            zxgbxkkg: self.use_store("zxgbxkkg"),
+            xklc: self.use_store("xklc"),
+            xkkz_id,
+            cxbj: &first_course.cxbj,
+            fxbj: &first_course.fxbj,
         };
 
         // #[allow(unused)]
@@ -160,25 +298,25 @@ impl Client {
 
         debug!("query_do {:#?}", query_do_res);
 
-        let mut return_data = Course {
-            xkkz_id: self
-                .stores
-                .get("firstXkkzId")
-                .ok_or(Error::Missing("[firstXkkzId] when fetch_courses".into()))?
-                .into(),
-
-            kch_id: part_display_res.use_first_kch_id()?.into(),
-            jxb: vec![],
+        let return_data = Course {
+            xkkz_id: xkkz_id.clone(),
+            kch_id: first_course.kch_id,
+            kcmc: format!(
+                "({}){} - {} 学分",
+                first_course.kch, first_course.kcmc, first_course.xf
+            ),
+            cxbj: first_course.cxbj,
+            xxkbj: first_course.xxkbj,
+            jxb: query_do_res
+                .into_iter()
+                .map(|item| Jxb {
+                    jxb_id: item.jxb_id,
+                    do_id: item.do_jxb_id,
+                    jsxx: item.jsxx,
+                    sksj: item.sksj,
+                })
+                .collect(),
         };
-
-        for item in query_do_res {
-            return_data.jxb.push(Jxb {
-                jxb_id: item.jxb_id,
-                do_id: item.do_jxb_id,
-                jsxx: item.jsxx,
-                sksj: item.sksj,
-            });
-        }
 
         if return_data.jxb.is_empty() {
             warn!("{} 查询教学班为空", q);
@@ -189,5 +327,20 @@ impl Client {
         debug!("课程信息 {:#?}", return_data);
 
         Ok(return_data)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::search_filters;
+
+    #[test]
+    fn search_filters_split_terms_and_ignore_extra_whitespace() {
+        let filters = search_filters("  data structures\talgorithms  ");
+
+        assert_eq!(filters.len(), 3);
+        assert_eq!(filters.get("filter_list[0]"), Some(&"data"));
+        assert_eq!(filters.get("filter_list[1]"), Some(&"structures"));
+        assert_eq!(filters.get("filter_list[2]"), Some(&"algorithms"));
     }
 }

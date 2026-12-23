@@ -30,6 +30,10 @@ pub struct Jxb {
 pub struct Course {
     pub xkkz_id: String,
     pub kch_id: String,
+    /// 选课页面的完整标题，包含课程号和学分。
+    pub kcmc: String,
+    pub cxbj: String,
+    pub xxkbj: String,
     pub jxb: Vec<Jxb>,
 }
 
@@ -41,16 +45,12 @@ impl Course {
             .ok_or(Error::JxbNotFound("try_select_0"))?
             .do_id;
 
-        i.select_course(&self.kch_id, do_id).await
+        i.select_course_jk(self, do_id).await
     }
-}
 
-impl Course {
     // 星期四第9-10节{9-16周}
     // 16周
     pub async fn try_select_by_time(&self, i: &Client, q: &str) -> R<SelectCourseResponse> {
-        let course_id = &self.kch_id;
-
         let do_id = &self
             .jxb
             .iter()
@@ -58,6 +58,6 @@ impl Course {
             .ok_or(Error::JxbNotFound("try_select_by_time"))?
             .do_id;
 
-        i.select_course(course_id, do_id).await
+        i.select_course_jk(self, do_id).await
     }
 }

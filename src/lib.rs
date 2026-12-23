@@ -44,11 +44,13 @@ pub mod def {
     use std::sync::LazyLock;
 
     macro_rules! def {
-        (u $name:ident = $value:literal; $($rest:tt)*) => {
+        ($(#[$attr:meta])* u $name:ident = $value:literal; $($rest:tt)*) => {
+            $(#[$attr])*
             pub const $name: &str = $value;
             def!($($rest)*);
         };
-        (s $name:ident = $sel:literal; $($rest:tt)*) => {
+        ($(#[$attr:meta])* s $name:ident = $sel:literal; $($rest:tt)*) => {
+            $(#[$attr])*
             pub static $name: LazyLock<Selector> = LazyLock::new(|| Selector::parse($sel).unwrap());
             def!($($rest)*);
         };
@@ -60,6 +62,8 @@ pub mod def {
     u LOGIN_URL = "xtgl/login_slogin.html";
     u PUBLIC_KEY_URL = "xtgl/login_getPublicKey.html";
     u SELECT_COURSE_URL = "xsxk/zzxkyzb_xkBcZyZzxkYzb.html?gnmkdm=N253512";
+    /// 新版带“jk”接口
+    u SELECT_COURSE_URL_JK = "xsxk/zzxkyzbjk_xkBcZyZzxkYzb.html?gnmkdm=N253512";
     u SELECT_COURSE_HTML_URL = "xsxk/zzxkyzb_cxZzxkYzbIndex.html?gnmkdm=N253512";
     u SELECT_COURSE_DISPLAY_URL = "xsxk/zzxkyzb_cxZzxkYzbDisplay.html?gnmkdm=N253512";
     u SELECT_COURSE_PART_DISPLAY_URL = "xsxk/zzxkyzb_cxZzxkYzbPartDisplay.html?gnmkdm=N253512";

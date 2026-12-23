@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Client, def,
+    Client, Course, def,
     error::R,
     utils::{
         ToJson,
@@ -10,7 +10,7 @@ use crate::{
 };
 
 impl Client {
-    /// 选课接口
+    /// 使用旧版选课接口提交选课请求
     pub async fn select_course(
         &self,
         course_id: &str,
@@ -18,31 +18,14 @@ impl Client {
     ) -> R<SelectCourseResponse> {
         info!("执行选课");
 
-        // let xh = self
-        //     .stores
-        //     .get("xh_id")
-        //     .ok_or(Error::MissingField("xh_id"))?;
-
-        // if xh.len() < 8 {
-        //     error!("xh_id {} 无法提取选课参数", xh);
-        //     return Err(Error::InvalidXhId);
-        // }
-
         #[derive(Serialize, Debug)]
         struct SelectCourseData<'a> {
-            // 选课需要的参数
             jxb_ids: &'a str,
             kch_id: &'a str,
-            qz: &'a str, // 0 定值
-            // <input type="hidden" name="njdm_id" id="njdm_id" value="">
+            qz: &'a str,
             njdm_id: &'a str,
-            // <input type="hidden" name="zyh_id" id="zyh_id" value="">
             zyh_id: &'a str,
         }
-
-        trace!("发送请求选课");
-
-        // debug!("{},{}", self.use_store("njdm_id"), self.use_store("zyh_id"));
 
         let res = self
             .post(def::SELECT_COURSE_URL)?
@@ -52,6 +35,87 @@ impl Client {
                 qz: "0",
                 njdm_id: self.use_store("njdm_id"),
                 zyh_id: self.use_store("zyh_id"),
+            })
+            .send()
+            .await?;
+
+        let res = res.jsonr::<SelectCourseResponse>().await?;
+
+        if res.is_success() {
+            info!("选课成功");
+        } else {
+            warn!("选课失败: {}", res.msg().unwrap_or("未知错误"));
+        }
+
+        debug!("选课结果: {:?}", res);
+
+        Ok(res)
+    }
+
+    /// 提交普通单教学班选课。权重和教材选择依赖页面交互，此处不额外请求。
+    pub async fn select_course_jk(
+        &self,
+        course: &Course,
+        course_do_id: &str,
+    ) -> R<SelectCourseResponse> {
+        info!("执行选课");
+
+        #[derive(Serialize, Debug)]
+        struct SelectCourseData<'a> {
+            jxb_ids: &'a str,
+            kch_id: &'a str,
+            kcmc: &'a str,
+            rwlx: &'a str,
+            rlkz: &'a str,
+            cdrlkz: &'a str,
+            rlzlkz: &'a str,
+            sxbj: &'a str,
+            xxkbj: &'a str,
+            qz: &'a str,
+            cxbj: &'a str,
+            xkkz_id: &'a str,
+            njdm_id: &'a str,
+            zyh_id: &'a str,
+            kklxdm: &'a str,
+            xklc: &'a str,
+            xkxnm: &'a str,
+            xkxqm: &'a str,
+            jcxx_id: &'a str,
+        }
+
+        trace!("发送请求选课");
+
+        let rlkz = self.use_store("rlkz");
+        let cdrlkz = self.use_store("cdrlkz");
+        let rlzlkz = self.use_store("rlzlkz");
+        let sxbj = if rlkz == "1" || cdrlkz == "1" || rlzlkz == "1" {
+            "1"
+        } else {
+            "0"
+        };
+
+        let res = self
+            .post(def::SELECT_COURSE_URL_JK)?
+            .form(&SelectCourseData {
+                jxb_ids: course_do_id,
+                kch_id: &course.kch_id,
+                kcmc: &course.kcmc,
+                rwlx: self.use_store("rwlx"),
+                rlkz,
+                cdrlkz,
+                rlzlkz,
+                sxbj,
+                xxkbj: &course.xxkbj,
+                qz: "0",
+                cxbj: &course.cxbj,
+                xkkz_id: &course.xkkz_id,
+                njdm_id: self.use_store("njdm_id"),
+                zyh_id: self.use_store("zyh_id"),
+                kklxdm: self.use_store("kklxdm"),
+                xklc: self.use_store("xklc"),
+                xkxnm: self.use_store("xkxnm"),
+                xkxqm: self.use_store("xkxqm"),
+                jcxx_id: "",
             })
             .send()
             .await?;
@@ -94,7 +158,7 @@ pub struct SelectCourseResponse {
 
 impl SelectCourseResponse {
     pub fn is_success(&self) -> bool {
-        self.flag == "1"
+        matches!(self.flag.as_str(), "1" | "3" | "6")
     }
 
     pub fn msg(&self) -> Option<&str> {
