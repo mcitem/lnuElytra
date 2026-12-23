@@ -1,6 +1,6 @@
 use base64::{Engine, prelude::BASE64_STANDARD};
 use reqwest::{Method, RequestBuilder, Response};
-use rsa::{BoxedUint, Pkcs1v15Encrypt, RsaPublicKey};
+use rsa::{BoxedUint, Pkcs1v15Encrypt, PublicKey as RsaPublicKey};
 use scraper::{Html, Selector, selector::ToCss};
 use serde::{Deserialize, de::DeserializeOwned};
 use std::{borrow::Cow, collections::HashMap};
