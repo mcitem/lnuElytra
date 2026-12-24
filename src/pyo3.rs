@@ -2,7 +2,9 @@ use pyo3::prelude::*;
 
 #[pymodule]
 pub mod lnu_elytra {
-    use crate::{Course, SelectCourseResponse, blocking, error::R};
+    #[pymodule_export]
+    use crate::{Course, Jxb, SelectCourseResponse};
+    use crate::{blocking, error::R};
     use pyo3::{exceptions::PyException, prelude::*};
 
     impl Into<PyErr> for crate::Error {
@@ -55,6 +57,14 @@ pub mod lnu_elytra {
             self.0.select_course(course_id, course_do_id)
         }
 
+        pub fn select_course_jk(
+            &self,
+            course: &Course,
+            course_do_id: &str,
+        ) -> R<SelectCourseResponse> {
+            self.0.select_course_jk(course, course_do_id)
+        }
+
         pub fn ver(&self) -> R<Option<String>> {
             self.0.ver()
         }
@@ -86,6 +96,15 @@ pub mod lnu_elytra {
         #[pyo3(name = "try_select_by_time")]
         pub fn try_select_by_time_py(&self, client: &Client, q: &str) -> R<SelectCourseResponse> {
             self.try_select_by_time_blocking(&client.0, q)
+        }
+    }
+
+    #[cfg_attr(test, pyo3_stub_gen::derive::gen_stub_pymethods)]
+    #[pymethods]
+    impl SelectCourseResponse {
+        #[pyo3(name = "is_success")]
+        fn is_success_py(&self) -> bool {
+            self.is_success()
         }
     }
 
@@ -184,6 +203,22 @@ pub mod lnu_elytra {
             })
         }
 
+        fn select_course_jk<'a>(
+            &self,
+            py: Python<'a>,
+            course: Course,
+            course_do_id: String,
+        ) -> PyResult<Bound<'a, PyAny>> {
+            let client = self.0.clone();
+            pyo3_async_runtimes::tokio::future_into_py(py, async move {
+                let client = client.read().await;
+                client
+                    .select_course_jk(&course, &course_do_id)
+                    .await
+                    .map_err(Into::into)
+            })
+        }
+
         fn ver<'a>(&self, py: Python<'a>) -> PyResult<Bound<'a, PyAny>> {
             let client = self.0.clone();
             pyo3_async_runtimes::tokio::future_into_py(py, async move {
@@ -239,6 +274,7 @@ pub mod lnu_elytra {
                 def init(self) -> typing.Awaitable[None]: ...
                 def fetch_courses(self, q: builtins.str) -> typing.Awaitable[Course]: ...
                 def select_course(self, course_id: builtins.str, course_do_id: builtins.str) -> typing.Awaitable[SelectCourseResponse]: ...
+                def select_course_jk(self, course: Course, course_do_id: builtins.str) -> typing.Awaitable[SelectCourseResponse]: ...
                 def ver(self) -> typing.Awaitable[typing.Optional[builtins.str]]: ...
             "#
         }
