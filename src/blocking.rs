@@ -43,6 +43,11 @@ impl Client {
             .block_on(self.client.select_course(course_id, course_do_id))
     }
 
+    pub fn select_course_jk(&self, course: &Course, course_do_id: &str) -> R<SelectCourseResponse> {
+        self.runtime
+            .block_on(self.client.select_course_jk(course, course_do_id))
+    }
+
     pub fn ver(&self) -> R<Option<String>> {
         self.runtime.block_on(self.client.ver())
     }
