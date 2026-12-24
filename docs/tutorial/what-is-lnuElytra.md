@@ -22,6 +22,15 @@
 
 ## 战绩
 
+### 2026年12月24日，[2026-2027学年第二学期通识教育选修课网上选课](https://www.lingnan.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1145&wbnewsid=341726)
+
+> 寸金校区：12月22日（星期二）9:40-16:00
+
+> 湖光校区：12月24日（星期四）9:40-16:00
+
+<img src="../assets/20261224_0.png" width=30% />
+<img src="../assets/20261224_1.png" width=80% />
+
 ### 2026年9月3日，[2025级体育选课](https://www.lingnan.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1145&wbnewsid=336396)
 
 > 寸金校区：9月3日（星期四）09:50--23:59
