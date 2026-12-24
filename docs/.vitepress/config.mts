@@ -37,6 +37,10 @@ export default defineConfig({
             items: [{ text: "快速入门", link: "/tutorial/python" }],
           },
           {
+            text: "Flutter",
+            link: "/tutorial/interface#flutter",
+          },
+          {
             text: "API参考",
             link: "/tutorial/interface",
           },

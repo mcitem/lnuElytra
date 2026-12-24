@@ -1,4 +1,6 @@
-**不能保证100%能正常用，不同学校有版本差异，建议优先用cookie登录方式，同时用浏览器和软件留条后路。(岭师以前能用也不保证以后能用，系统随时可能会更新)**
+# Flutter 客户端
+
+各校教务系统版本可能不同，建议提前确认是否可用。
 
 支持在 Android、Windows、Linux、Macox、ios（ios需要自签名安装）上运行。
 
@@ -8,8 +10,6 @@
 <img src="../assets/hmos.jpg" width=50% style="display:inline;" />
 <img src="../assets/demo.png" width=50% style="display:inline;" />
 </div>
-
-## 使用条件
 
 ## 下载
 

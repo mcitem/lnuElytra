@@ -1,14 +1,28 @@
 # API 参考
 
+## 选课流程
+
+1. 登录后调用 `init()`，读取当前选课轮次的参数。
+2. 查询并核对课程标题，再从 `course.jxb` 选择教学班。
+3. 调用 [`select_course_jk`](#jk) 提交。用 `result.is_success()` 判断结果。
+
 ## `Client` 方法
 
 ### `new()`
 
 ::: code-group
 
-```rs [Rust]
+```rs [Rust blocking]
+use lnu_elytra::blocking::Client;
 let mut client = Client::new();
+// 自定义教务系统地址
 let mut client = Client::new_with_base("http://jwxt.gcc.edu.cn")?;
+```
+
+```rs [Rust async]
+use lnu_elytra::Client;
+let mut client = Client::new();
+let mut client = Client::new_with_base("http://jwxt.gcc.edu.cn".parse()?);
 ```
 
 ```py [Python]
@@ -92,32 +106,57 @@ client.init()
 
 :::
 
-### `fetch_courses(q)`
+### `fetch_course(q)`
 
-- 用途：按条件查询课程并返回可操作课程对象
-- 参数：
-  - `q`: 课程查询关键字,建议使用精确教学班，例如：`(2025-2026-2)-77101504-02`
+按[完整教学班名称或课程号](./jxb.md)查询。同步和异步客户端都只返回匹配到的第一门 `Course`，其教学班列表位于 `course.jxb`。
 
 ::: code-group
 
-```rs [Rust]
-// blocking
+```rs [Rust blocking]
 let course = client.fetch_course("(2025-2026-2)-77101504-02")?;
-// async
-let course = client.fetch_courses("(2025-2026-2)-77101504-02").await?;
 ```
 
-```py [Python]
+```rs [Rust async]
+let course = client.fetch_course("(2025-2026-2)-77101504-02").await?;
+```
+
+```py [Python Client]
 course = client.fetch_course("(2025-2026-2)-77101504-02")
-# AsyncClient
-course = await client.fetch_courses("(2025-2026-2)-77101504-02")
+```
+
+```py [Python AsyncClient]
+course = await client.fetch_course("(2025-2026-2)-77101504-02")
+```
+
+:::
+
+### `select_course_jk(course, course_do_id)` {#jk}
+
+新版接口 `zzxkyzbjk_xkBcZyZzxkYzb` 参数使用查询返回的完整 `Course` 对象和目标教学班的 `do_id`。
+
+::: code-group
+
+```rs [Rust blocking]
+let result = client.select_course_jk(&course, &course.jxb[0].do_id)?;
+```
+
+```rs [Rust async / Flutter FClient]
+let result = client.select_course_jk(&course, &course.jxb[0].do_id).await?;
+```
+
+```py [Python Client]
+result = client.select_course_jk(course, course.jxb[0].do_id)
+```
+
+```py [Python AsyncClient]
+result = await client.select_course_jk(course, course.jxb[0].do_id)
 ```
 
 :::
 
 ### `select_course(course_id, course_do_id)`
 
-- 用途：提交选课请求
+- 旧版选课接口，不建议继续使用
 - 参数来源：
   - `course_id`: 来自 `Course.kch_id`
   - `course_do_id`: 来自选定 `Jxb.do_id`
@@ -245,111 +284,65 @@ let client = Client::new().set_converter(csvpn_converter);
 
 :::
 
-## `Course` 方法
+## `Course` 方法 {#course-methods}
+
+这些方法会直接提交选课。若没有匹配的教学班，Rust 返回 `JxbNotFound`，Python 抛出异常，不发送选课请求。
 
 ### `try_select_0(client)`
 
-- 用途：按默认策略（第一个教学班）尝试选课
-- 参数来源：
-  - `client`: 已登录且已初始化的 `Client` 实例
-
-`course_id`: 内部取自 `self.kch_id`
-`course_do_id`: 内部取自 `self.jxb[0].do_id`
+使用当前课程和第一个教学班的 `do_id` 调用 `select_course_jk`。
 
 ::: code-group
 
-```rs [Rust]
-course.try_select_0_blocking(&client)?;
+```rs [Rust async]
+let result = course.try_select_0(&client).await?;
 ```
 
-```py [Python]
-course.try_select_0(client)
+```rs [Rust blocking]
+let result = course.try_select_0_blocking(&client)?;
+```
+
+```py [Python Client]
+result = course.try_select_0(client)
+```
+
+```py [Python AsyncClient]
+result = await course.async_try_select_0(client)
 ```
 
 :::
 
 ### `try_select_by_time(client, q)`
 
-- 用途：按上课时间条件筛选教学班后尝试选课
-- 参数来源：
-  - `client`: 已登录且已初始化的 `Client` 实例
-  - `q`: 用户输入的时间匹配条件（例如 `星期四第9-10节`）
-
-`course_id`: 内部取自 `self.kch_id`
-`course_do_id`: 内部取自 `self.jxb` 中 `sksj` 包含 `q` 的第一个教学班的 `do_id`
+使用当前课程和第一个 `sksj` 包含 `q` 的教学班的 `do_id` 调用 `select_course_jk`。
 
 ::: code-group
 
-```rs [Rust]
-course.try_select_by_time_blocking(&client, "星期四第9-10节")?;
+```rs [Rust async]
+let result = course.try_select_by_time(&client, "星期四第9-10节").await?;
 ```
 
-```py [Python]
-course.try_select_by_time(client, "星期四第9-10节")
+```rs [Rust blocking]
+let result = course.try_select_by_time_blocking(&client, "星期四第9-10节")?;
+```
+
+```py [Python Client]
+result = course.try_select_by_time(client, "星期四第9-10节")
+```
+
+```py [Python AsyncClient]
+result = await course.async_try_select_by_time(client, "星期四第9-10节")
 ```
 
 :::
 
-## 数据结构
+## Flutter
 
-### `Course`
+启用 `__flutter`
 
-| 字段      | 类型       | 说明        |
-| --------- | ---------- | ----------- |
-| `xkkz_id` | `String`   | 选课控制 ID |
-| `kch_id`  | `String`   | 课程号 ID   |
-| `jxb`     | `Vec<Jxb>` | 教学班列表  |
-
-### `Jxb`
-
-| 字段     | 类型     | 说明                                  |
-| -------- | -------- | ------------------------------------- |
-| `jxb_id` | `String` | 教学班 ID                             |
-| `do_id`  | `String` | 执行 ID（用于选课）                   |
-| `jsxx`   | `String` | 教师信息                              |
-| `sksj`   | `String` | 上课时间，如 `星期四第9-10节{9-16周}` |
-
-### `SelectCourseResponse`
-
-- 用途：承载选课请求结果
-
-| 字段/方法      | 类型             | 说明                           |
-| -------------- | ---------------- | ------------------------------ |
-| `flag`         | `String`         | `"1"` 表示成功，`"0"` 表示失败 |
-| `msg`          | `Option<String>` | 错误信息                       |
-| `is_success()` | `bool`           | 判断是否选课成功               |
-| `msg()`        | `Option<&str>`   | 获取错误信息                   |
-
-来自选课接口响应 JSON，常见返回示例：
-
-```text
-{ flag: "1", msg: None }
-{ flag: "0", msg: Some("对不起，当前未开放选课！") }
-{ flag: "0", msg: Some("选课频率过高，请稍后重试！") }
-{ flag: "0", msg: Some("一门课程只能选一个教学班，不可再选！") }
-{ flag: "0", msg: Some("超过体育分项本学期本专业最高选课门次限制，不可选！") }
-{ flag: "0", msg: Some("超过通识选修课本学期本专业最高选课门次限制，不可选！") }
-```
-
-## Python `AsyncClient`
-
-异步版本的 `Client`，所有网络方法返回 `Awaitable`，适用于 `asyncio` 场景。
-
-```py
-from lnu_elytra import AsyncClient
-
-client = AsyncClient()
-# client = AsyncClient(base="http://jwxt.gcc.edu.cn")
-
-await client.login("账号", "密码")
-await client.init()
-course = await client.fetch_courses("(2025-2026-2)-77101504-02")
-result = await client.select_course(course.kch_id, course.jxb[0].do_id)
-```
-
-`Course` 对应的异步方法：
-
-```py
-await course.async_try_select_0(client)
-await course.async_try_select_by_time(client, "星期四第9-10节")
+```yml
+# flutter_rust_bridge.yaml
+rust_input: crate::api,lnu-elytra::flutter
+rust_root: rust/
+dart_output: lib/src/rust
 ```
