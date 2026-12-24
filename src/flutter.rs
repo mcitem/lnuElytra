@@ -64,8 +64,27 @@ impl FClient {
             pub async fn init(&mut self) -> Result<(), FError>;
             pub async fn fetch_courses(&self, q: &str) -> Result<crate::Course, FError>;
             pub async fn select_course(&self, course_id: &str, course_do_id: &str) -> Result<crate::SelectCourseResponse, FError>;
+            pub async fn select_course_jk(&self, course: &crate::Course, course_do_id: &str) -> Result<crate::SelectCourseResponse, FError>;
             pub async fn ver(&self) -> Result<Option<String>, FError>;
         }
+    }
+
+    pub async fn try_select_0(
+        &self,
+        course: &crate::Course,
+    ) -> Result<crate::SelectCourseResponse, FError> {
+        course.try_select_0(&self.0).await.map_err(Into::into)
+    }
+
+    pub async fn try_select_by_time(
+        &self,
+        course: &crate::Course,
+        q: &str,
+    ) -> Result<crate::SelectCourseResponse, FError> {
+        course
+            .try_select_by_time(&self.0, q)
+            .await
+            .map_err(Into::into)
     }
 
     #[cfg(feature = "reqwest_cookie_store")]
