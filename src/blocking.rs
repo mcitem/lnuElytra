@@ -35,7 +35,7 @@ impl Client {
     }
 
     pub fn fetch_course(&self, q: &str) -> R<Course> {
-        self.runtime.block_on(self.client.fetch_courses(q))
+        self.runtime.block_on(self.client.fetch_course(q))
     }
 
     pub fn select_course(&self, course_id: &str, course_do_id: &str) -> R<SelectCourseResponse> {

@@ -19,7 +19,7 @@ fn search_filters(q: &str) -> HashMap<String, &str> {
 
 impl Client {
     /// 查询教学班参数，需要精确的搜索
-    pub async fn fetch_courses(&self, q: &str) -> R<Course> {
+    pub async fn fetch_course(&self, q: &str) -> R<Course> {
         info!("查询课程，q: {}", q);
 
         let xkkz_id = self

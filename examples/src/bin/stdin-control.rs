@@ -8,7 +8,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("正在初始化...");
 
     client.init().await?;
-    let course = client.fetch_courses("教学班").await?;
+    let course = client.fetch_course("教学班").await?;
     course.try_select_0(&client).await?;
     Ok(())
 }

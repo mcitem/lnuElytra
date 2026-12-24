@@ -62,7 +62,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 async fn fetch(i: &str, client: Arc<Client>) -> Result<SelectCourseResponse, Error> {
     println!("正在选课 {}...", i);
     loop {
-        if let Ok(course) = client.fetch_courses(i).await
+        if let Ok(course) = client.fetch_course(i).await
             && let Ok(status) = course.try_select_0(&client).await
         {
             println!("选课结果 {}: {:?}", i, status);

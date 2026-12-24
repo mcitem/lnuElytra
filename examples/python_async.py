@@ -45,7 +45,7 @@ async def main():
     for tg in tgs:
         while True:
             try:
-                fetch = await client.fetch_courses(tg)
+                fetch = await client.fetch_course(tg)
                 result = await client.select_course_jk(fetch, fetch.jxb[0].do_id)
                 if result.is_success():
                     print(f"选课成功：{result.msg}")
