@@ -1,225 +1,139 @@
-# Flutter 客户端
+---
+outline: [2, 3]
+---
 
-各校教务系统版本可能不同，建议提前确认是否可用。
+# LNU Elytra 客户端指南
 
-支持在 Android、Windows、Linux、Macox、ios（ios需要自签名安装）上运行。
+Flutter 客户端 **v1.0.5**
 
-~~flutter也可在hmos上运行，但是懒得编译~~
+## 下载与安装 {#下载}
 
-<div>
-<img src="../assets/hmos.jpg" width=50% style="display:inline;" />
-<img src="../assets/demo.png" width=50% style="display:inline;" />
-</div>
+| 点击下载                                                                             |
+| ------------------------------------------------------------------------------------ |
+| [Android](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-arm64-v8a-release.apk) |
+| [Windows x64](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/windows-x64.zip)       |
+| [Linux x64](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/linux-x64.tar.gz)        |
+| [macOS](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/macos.tar.gz)                |
+| [iOS （需自签名）](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/ios.ipa)          |
+| [GitHub Releases](https://github.com/mcitem/lnu_elytra/releases)                     |
 
-## 下载
+使用方法：
 
-Github 下载地址：https://github.com/mcitem/lnu_elytra/releases
+打开压缩包，点「全部解压缩」，再到解压后的文件夹里运行 `lnu_elytra.exe`。
 
-### 安卓
+![Windows 资源管理器中的全部解压缩按钮](../assets/unzip.png)
 
-| 安卓手机下载                                                   |
-| -------------------------------------------------------------- |
-| https://oss.mcitem.net/archive/lnuElytra/lnu_elytra-v1.0.3.apk |
+![Android 安装提示与继续安装按钮](../assets/continue.png)
 
-安装过程中，若出现如上图所示拦截，请先【勾选】已了解选项后，点击【继续安装】即可完成。
+::: details Android 其他架构
 
-<img src="../assets/continue.png" width=75% />
+| 架构      | 安装包                                                                                     | SHA-1                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| ARM64     | [arm64-v8a](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-arm64-v8a-release.apk)     | [校验文件](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-arm64-v8a-release.apk.sha1)   |
+| ARM 32 位 | [armeabi-v7a](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-armeabi-v7a-release.apk) | [校验文件](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-armeabi-v7a-release.apk.sha1) |
+| x86 64 位 | [x86_64](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-x86_64-release.apk)           | [校验文件](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-x86_64-release.apk.sha1)      |
+| 通用版    | [通用 APK](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-release.apk)                | [校验文件](https://oss.mcitem.net/archive/lnuElytra/v1.0.5/app-release.apk.sha1)             |
 
-## 电脑
+:::
 
-| Windows电脑下载                                                 |
-| --------------------------------------------------------------- |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/windows-x64.zip |
+:::: details Linux 和 macOS 启动命令
 
-下载后，需要先全部解压缩后才能运行`lnu_elytra.exe`
+在安装包所在目录打开终端，选择对应平台的命令。
 
-<img src="../assets/unzip.png" width=75% />
+::: code-group
 
-## Linux
-
-| Linux下载                                                        |
-| ---------------------------------------------------------------- |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/linux-x64.tar.gz |
-
-```sh
-wget https://oss.mcitem.net/archive/lnuElytra/v1.0.3/linux-x64.tar.gz
-
+```sh [Linux]
 tar -xzvf linux-x64.tar.gz
 chmod +x ./lnu_elytra
 ./lnu_elytra
-
 ```
 
-## Macos
-
-| Macos下载                                                    |
-| ------------------------------------------------------------ |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/macos.tar.gz |
-
-```sh
+```sh [macOS]
 tar -xzvf macos.tar.gz
-chmod +x ./lnu_elytra.app/Contents/MacOS/*
-xattr -cr ./lnu_elytra.app
+chmod +x ./lnu_elytra.app/Contents/MacOS/lnu_elytra
 ./lnu_elytra.app/Contents/MacOS/lnu_elytra
 ```
 
-## ios
+:::
+::::
 
-| ios下载                                                 |
-| ------------------------------------------------------- |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/ios.ipa |
+::: details iOS 自签名安装教程
 
-ios 需要用爱思助手Apple ID 自签名安装
+可参考[使用爱思助手和 Apple ID 为 IPA 安装包签名](https://www.bilibili.com/video/BV1Jg4y1n7hi)。
 
-【爱思助手 使用 Apple ID 对 IPA 安装包签名的详细操作教程！】 https://www.bilibili.com/video/BV1Jg4y1n7hi
-
-<div style="width:100%; height:500px; overflow:hidden; border-radius:8px;">
-  <iframe 
-    src="//player.bilibili.com/player.html?isOutside=true&aid=822836576&bvid=BV1Jg4y1n7hi&cid=1033272415&p=1" 
-    scrolling="no" 
-    border="0" 
-    frameborder="no" 
-    framespacing="0" 
-    allowfullscreen="true"
-    style="display:block; width:100%; height:100%; border:0; padding:0; margin:0;">
-  </iframe>
-</div>
-
-## 其他下载
-
-| 其他下载                                                                         |
-| -------------------------------------------------------------------------------- |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-x86_64-release.apk           |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-x86_64-release.apk.sha1      |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-release.apk.sha1             |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-release.apk                  |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/windows-x64.zip                  |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/macos.tar.gz                     |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/ios.ipa                          |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/linux-x64.tar.gz                 |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-arm64-v8a-release.apk        |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-arm64-v8a-release.apk.sha1   |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-armeabi-v7a-release.apk      |
-| https://oss.mcitem.net/archive/lnuElytra/v1.0.3/app-armeabi-v7a-release.apk.sha1 |
-
-# 使用方法
+<iframe
+  title="使用 Apple ID 为 IPA 安装包签名"
+  src="https://player.bilibili.com/player.html?isOutside=true&aid=822836576&bvid=BV1Jg4y1n7hi&cid=1033272415&p=1"
+  loading="lazy"
+  allowfullscreen
+  style="width:100%; aspect-ratio:16/9; border:0;">
+</iframe>
+:::
 
 ## 登录
 
-本项目未适配需要验证码的登录，如果你所在学校的系统存在登录页面常驻验证码（如 [广州理工学院](https://jw.gzist.edu.cn/jwglxt/xtgl/login_slogin.html) 你只能使用Cookie登录方式
+尽管支持web登录和csvpn登录，但推荐优先使用普通账密登录方式，否则**登录过期或者账号被踢下线后**能够自动重新登陆
 
-<img src="../assets/captcha.png" width=30% />
+<img src="../assets/login_methods.png" alt="岭南师范学院的四种登录方式" width="400" height="426" />
 
-## 登录地址
+::: details 其他学校使用
 
-登录前你需要点击"正在访问：xxx"，选择预设的学校或者输入你学校的教务系统地址
+点「自定义地址」，粘贴学校的教务系统登录地址。例如下图中的 `https://jw.gzist.edu.cn/jwglxt/xtgl/login_slogin.html`
 
-<img src="../assets/login_url.png" width=50% />
+![浏览器地址栏里的教务系统登录地址](../assets/login_url_demo.png)
+:::
 
-用浏览器打开你学校的教务系统登录页面
+### 网页登录
 
-<img src="../assets/login_url_demo.png" width=50% />
+<img src="../assets/login_web.png" alt="在客户端打开岭南师范学院教务系统登录页" width="2369" height="1310" />
 
-全选地址栏复制，并粘贴到自定义地址输入框内即可
+### CSVPN 登录
 
-<img src="../assets/login_url_input.png" width=50% />
+<img src="../assets/login_csvpn.png" alt="岭南师范学院 WebVPN 认证页和左侧的进入教务按钮" width="2171" height="997" />
 
-如果此方法依旧登录不了，就尝试手动删除`xtgl/login_slogin.html`及以后的字符
+### Cookie 登录
 
-使用：`https://jw.gzist.edu.cn/jwglxt/` 作为登录地址
+::: details 怎么获取 Cookie？
 
-注意末尾`/`字符不可省略
+电脑上可以从地址栏左侧的站点信息里查看 Cookie。把名称和值写成 `名称=值`，多项用英文分号分隔，例如 `JSESSIONID=XXX; route=YYY;`。
 
-## 账号密码登录
+手机上用 [Via 浏览器](https://viayoo.com/zh-cn/)，点「查看 Cookies」→「复制」。
 
-本项目未适配需要验证码的登录，如果你所在学校的系统存在登录页面常驻验证码（如 [广州理工学院](https://jw.gzist.edu.cn/jwglxt/xtgl/login_slogin.html) 你只能使用Cookie登录方式
-
-账号密码必须是正方系统本身的密码如果你的学校只支持网上办事大厅授权登录，你也只能用cookie登录方式。
-
-## Cookie登录（推荐优先使用
-
-以Edge浏览器为例
-
-<img src="../assets/make_cookie.png" width=90% />
-
-在抢课开始前10分钟左右（cookie有时效性不要太早登录，cookie可能会过期），先在浏览器中正常登录教务系统，然后在地址栏找左上角这个小锁，里面的cookie, 把名称、内容复制出来，拼接到这个模板上就行了.
-
-格式：`名称1=内容1; 名称2=内容2;` 必须是英文分号，填错登录不了
-
-例如：Cookie模板： `JSESSIONID=XXX; route=YYY;`
-
-不同学校的cookie**名称**、**内容**可能有区别
-
-例如有的是`JSESSIONID=XXX; zstack_cookie=YYY;`
-
-有的则是`JSESSIONID=XXX; X-LB=YYY;`
-
-以实际为准。
-
-### 手机端获取cookie
-
-在手机端你可以通过via浏览器快速拿到cookie
-
-via下载： https://viayoo.com/zh-cn/
-
-<img src="../assets/make_cookie_via_0.jpg" width=50%  />
-<img src="../assets/make_cookie_via_1.jpg" width=50% />
-
-### 推荐优先使用Cookie作为登录方式
-
-即便软件抢不到课，你也能正常通过浏览器完成正常的抢课，为自己多留后路
+<img src="../assets/make_cookie_via_0.jpg" alt="Via 浏览器的查看 Cookies 入口" width="400" />
+:::
 
 ## 选课
 
-非常建议直接使用精确教学班抢课
+请先了解[什么是教学班](./jxb.md)。如下图中，`66172392` 是课程号，`(2026-2027-1)-66172392-01` 为教学班。
 
-<img src="../assets/jxb_demo.png" width=75% />
-
-<img src="../assets/jxb_demo2.png" width=75% />
-
-<img src="../assets/jxb_demo3.png" width=75% />
-
-<img src="../assets/jxb_demo4.png" width=75% />
-
-## 如何获得精确的教学班参数？
-
-- 在抢课尚未开始的前一天，通常可以预览可选课程，这时候可以直接复制教学班为抢课做准备
-- 留意官网选课公告，通常会将教学班在Execl中一同发出来
-
-教学班示例：`(2025-2026-2)-77101504-02`
-
-## 自动抢课
-
-![自动抢课](../assets/auto_grab.png)
-
-如果使用精确的教学班进行抢课，**无需**设置教师信息和上课时间的筛选条件，添加后并等差不多到正式抢课时间开始猛攻即可（如提前一分钟开启。
-
-如果只使用课程号，或者课程名称作为关键字，建议设置教师信息和上课时间的筛选条件
-
-设置教师信息和上课时间的筛选条件可以是完整信息的一部分，如教务系统上完整的显示为"45012/张三/讲师"，"星期四第9-10节{9-16周}"
-你可以只设置
-
-筛选教师： "张三"
-
-筛选上课时间：
-
-"9-10节"
-
-"星期四"
-
-"9-16周"
-
-这样的作为筛选条件。
-
-筛选条件需要以学校录入格式为准，如果不清楚自己学校的格式建议不要设置。
-
-课程策略建议保持默认"并行"
+<img src="../assets/jxb_demo.png" alt="教务系统中选中的完整教学班号" width="903" height="329" />
 
 ## 手动抢课
 
-![alt text](../assets/grab.png)
+自行输入教学班搜索和选课
 
-本质就是搜索，通常你也可以输入课程名称进行搜索，但越精确越好，因为只会显示教务系统搜索返回的第一个课程。
+![alt text](../assets/1.png)
+
+## 自动抢课
+
+开始后一直轮询抢课
+
+![alt text](../assets/2.png)
+
+## 编排模式
+
+类似第一第二志愿模式。
+
+比如，首选 `11223344`，备选 `22334455`。把两门课分别加到阶段 1 和阶段 2，点图中两个阶段之间的菜单，选「前面没抢到，再抢」。
+只有当抢不到`11223344`时才会开始抢`22334455`
+
+**编排模式建议只使用「前面没抢到，再抢」**
+
+<img src="../assets/grab_plan.png" alt="" width="1303" height="1086" />
+
+## 定时开始
+
+自动抢课和编排模式都支持定时。但是注意，请使用**普通账号密码登录方式**，否则**登录过期或者账号被踢下线后无法正常抢课**
 
 ## 常见问题
 
